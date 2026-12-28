@@ -1,5 +1,11 @@
 # @sugar-high/react
 
+## 2.6.1
+
+### Patch Changes
+
+- eaa2fdf: Keep the Git email signature separator out of the removed lines in `Diff` when displaying a patch from `git format-patch`.
+
 ## 2.6.0
 
 ### Minor Changes
