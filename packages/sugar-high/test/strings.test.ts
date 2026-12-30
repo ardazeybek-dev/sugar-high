@@ -16,6 +16,19 @@ const cases: Array<[lang: string, literal: string, after: string]> = [
   ['csharp', '$@"a\\{x}"', 'var y = 1;'],
   ['csharp', '"""a "" b"""', 'var y = 1;'],
   ['csharp', '""""a """ b""""', 'var y = 1;'],
+  ['java', '"""\nsay "don\'t"\n"""', 'int y = 1;'],
+  ['java', '"""\na \\""" b\n"""', 'int y = 1;'],
+  ['swift', '"""\nsay "don\'t"\n"""', 'let y = 1'],
+  ['swift', '"""\na \\""" b\n"""', 'let y = 1'],
+  ['swift', '#"a\\"#', 'let y = 1'],
+  ['swift', '##"a "# b"##', 'let y = 1'],
+  ['swift', '#"""\na """ b\n"""#', 'let y = 1'],
+  ['rust', 'r"C:\\"', 'let y = 1;'],
+  ['rust', 'r#"a "b" don\'t"#', 'let y = 1;'],
+  ['rust', 'br##"a "# b"##', 'let y = 1;'],
+  ['cpp', 'R"(C:\\)"', 'int y = 1;'],
+  ['cpp', 'R"(say "don\'t")"', 'int y = 1;'],
+  ['cpp', 'u8R"re(a )" b)re"', 'int y = 1;'],
 ]
 
 describe('language string literals', () => {
@@ -32,7 +45,19 @@ describe('language string literals', () => {
     ['go', '`open'],
     ['kotlin', '"""open'],
     ['csharp', '@"open'],
+    ['java', '"""open'],
+    ['swift', '#"open'],
+    ['rust', 'r#"open"'],
+    ['cpp', 'R"x(open)"'],
   ])('%s keeps an unclosed literal to the end', (lang, code) => {
     expect(named(code, lang)).toEqual([['string', code]])
+  })
+
+  it.each([
+    ['rust', 'r#type'],
+    ['swift', '#selector(x)'],
+    ['cpp', 'R(x)'],
+  ])('%s does not read %j as a string', (lang, code) => {
+    expect(named(code, lang).filter(([type]) => type === 'string')).toEqual([])
   })
 })

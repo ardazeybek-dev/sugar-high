@@ -1,5 +1,6 @@
 // @ts-check
 import { onCommentStart, onCommentEnd } from '../presets/clike-base.js'
+import { literal } from '../presets/strings.js'
 
 export const typeKeywords = new Set([
   'boolean', 'byte', 'char', 'double', 'float', 'int', 'long', 'short', 'void',
@@ -15,3 +16,6 @@ export const keywords = new Set([
 ])
 
 export { onCommentStart, onCommentEnd }
+
+// A quote inside of a text block doesn't close it, an escaped quote doesn't either.
+export const onLiteral = literal('"', /"""(?:\\[\s\S]|[^\\])*?(?:"""|$)/)

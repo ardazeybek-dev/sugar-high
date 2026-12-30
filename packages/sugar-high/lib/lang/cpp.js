@@ -1,6 +1,7 @@
 // @ts-check
 import { onCommentEnd, onCommentStart } from '../presets/clike-base.js'
-import { onLiteral } from '../presets/c-preprocessor.js'
+import { onLiteral as onHeader } from '../presets/c-preprocessor.js'
+import { literal } from '../presets/strings.js'
 
 export const keywords = new Set([
   'alignas', 'alignof', 'and', 'and_eq', 'asm', 'auto', 'bitand', 'bitor', 'break',
@@ -20,4 +21,11 @@ export const typeKeywords = new Set([
   'short', 'signed', 'unsigned', 'void', 'wchar_t',
 ])
 
-export { onCommentEnd, onCommentStart, onLiteral }
+const rawString = literal('uULR', /(?:u8|[uUL])?R"([^\s()\\]{0,16})\([\s\S]*?(?:\)\1"|$)/)
+
+// Raw strings have no escapes and end at `)` with their own delimiter: `R"re((\w+)")re"`.
+/** @param {string} curr @param {number} index @param {string} code */
+export const onLiteral = (curr, index, code) =>
+  rawString(curr, index, code) || onHeader(curr, index, code)
+
+export { onCommentEnd, onCommentStart }
